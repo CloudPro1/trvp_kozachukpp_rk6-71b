@@ -1,0 +1,16 @@
+{
+  "name": "trvp-013-trolleybus-routes",
+  "version": "1.0.0",
+  "description": "Приложение для ДЗ ТРВП-013: планирование троллейбусной маршрутной сети",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "start:mysql": "DB_MODE=mysql node server/server.js",
+    "start:json": "DB_MODE=json node server/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}

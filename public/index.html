@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ТРВП-013 — Троллейбусная маршрутная сеть</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon" aria-hidden="true">Т</div>
+      <div>
+        <h1>Троллейбусная маршрутная сеть</h1>
+        <p class="subtitle">Личный кабинет сотрудника отдела планирования · Вариант ТРВП-013 · Козачук Полина Рк6-71Б</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span id="dbBadge" class="badge badge-neutral">Подключение…</span>
+    </div>
+  </header>
+
+  <div id="alertContainer" class="alert-container" aria-live="polite"></div>
+
+  <main class="layout">
+    
+    <aside class="panel sidebar">
+      <div class="panel-header">
+        <h2>Маршруты</h2>
+      </div>
+
+      <form id="createRouteForm" class="inline-form" autocomplete="off">
+        <input
+          type="number"
+          id="newRouteNumber"
+          min="1"
+          step="1"
+          placeholder="№ маршрута"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Добавить</button>
+      </form>
+
+      <div id="routeList" class="route-list"></div>
+    </aside>
+
+    
+    <section class="content-area">
+      <div class="panel" id="routeEditorPanel">
+        <div class="empty-state" id="emptyRouteState">
+          Выберите маршрут слева или создайте новый, чтобы управлять его остановками.
+        </div>
+
+        <div id="routeDetails" class="hidden">
+          <div class="route-header">
+            <div>
+              <div class="route-title-row">
+                <h2 id="selectedRouteTitle">Маршрут №—</h2>
+                <span id="circularBadge" class="badge badge-ring hidden">Кольцевой</span>
+              </div>
+              <div class="id-chip">ID: <code id="selectedRouteId">—</code></div>
+            </div>
+            <div class="route-actions">
+              <button type="button" id="editRouteBtn" class="btn btn-secondary">Изменить номер</button>
+              <button type="button" id="deleteRouteBtn" class="btn btn-danger-outline">Удалить маршрут</button>
+            </div>
+          </div>
+
+          <form id="addStopForm" class="add-stop-bar">
+            <div class="field">
+              <label for="addStopSelect">Остановка</label>
+              <select id="addStopSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="addStopPosition">Позиция в маршруте</label>
+              <select id="addStopPosition"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Добавить остановку</button>
+          </form>
+
+          <div class="stops-wrapper">
+            <div class="section-label">
+              <span>Последовательность остановок</span>
+              <span id="stopsCount" class="muted">0 остановок</span>
+            </div>
+            <ul id="stopList" class="stop-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Схема троллейбусной сети</h2>
+          <span class="muted">Стрелки показывают разрешённое направление движения</span>
+        </div>
+        <div class="map-container">
+          <svg id="networkMap" viewBox="0 0 760 440" role="img" aria-label="Схема остановок и связей"></svg>
+        </div>
+      </div>
+
+      
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Справочник остановок и списки смежности</h2>
+          <span class="muted">Используется для проверки достижимости</span>
+        </div>
+        <div class="table-wrap">
+          <table class="catalog-table">
+            <thead>
+              <tr>
+                <th>Код</th>
+                <th>Название остановки</th>
+                <th>Достижимые следующие остановки (исходящие связи)</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+  <div id="editRouteModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Изменить номер маршрута</h3>
+      <form id="editRouteForm">
+        <div class="field">
+          <label for="editRouteNumberInput">Новый номер маршрута</label>
+          <input type="number" id="editRouteNumberInput" min="1" step="1" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="editRouteModal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <div id="editStopModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Изменить остановку в маршруте</h3>
+      <p class="muted" id="editStopMeta"></p>
+      <form id="editStopForm">
+        <div class="field">
+          <label for="editStopSelect">Новая остановка из справочника</label>
+          <select id="editStopSelect" required></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="editStopModal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <div id="transferStopModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Перенести остановку в другой маршрут</h3>
+      <p class="muted" id="transferStopMeta"></p>
+      <form id="transferStopForm">
+        <div class="field">
+          <label for="transferTargetRoute">Целевой маршрут</label>
+          <select id="transferTargetRoute" required></select>
+        </div>
+        <div class="field">
+          <label for="transferTargetPosition">Позиция в целевом маршруте</label>
+          <select id="transferTargetPosition" required></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="transferStopModal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Перенести</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
